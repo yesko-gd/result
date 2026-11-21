@@ -15,7 +15,7 @@ void _result_print(const Result *result) {
     }
     putc('\n', stderr);
 
-    fprintf(stderr, "Stack trace (most recent call last):\n");
+    fprintf(stderr, "Stack trace (most recent call first):\n");
     for (size_t i = 0; i < RESULT_STACK_SIZE; i++) {
         char *entry = result->stack[i];
         if (!entry) {
