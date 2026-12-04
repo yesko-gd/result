@@ -15,6 +15,7 @@ void _result_print(const Result *result) {
     }
     putc('\n', stderr);
 
+#ifndef NDEBUG
     fprintf(stderr, "Stack trace (most recent call first):\n");
     for (size_t i = 0; i < RESULT_STACK_SIZE; i++) {
         char *entry = result->stack[i];
@@ -24,9 +25,11 @@ void _result_print(const Result *result) {
 
         fprintf(stderr, "\t%s\n", entry);
     }
+#endif
 }
 
 Result _result_pass(Result result, const char *func, const char *file, int line) {
+#ifndef NDEBUG
     if (!result_is_err(result)) {
         return result;
     }
@@ -42,5 +45,10 @@ Result _result_pass(Result result, const char *func, const char *file, int line)
         index = RESULT_STACK_SIZE - 1;
     }
     result.stack[index] = _result_new_printf_stack_entry(func, file, line);
+#else
+    (void)(func);
+    (void)(file);
+    (void)(line);
+#endif
     return result;
 }

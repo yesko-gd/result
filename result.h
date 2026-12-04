@@ -21,11 +21,14 @@ typedef enum ResultCode {
 typedef struct Result {
     ResultCode code;
     char *message;
+#ifndef NDEBUG
     char *stack[RESULT_STACK_SIZE];
+#endif
 } Result;
 
 #define result_is_err(result) ((result).code != RESULT_OK)
 
+#ifndef NDEBUG
 #define result_free(result) do { \
     Result r = (result); \
     ds_free(r.message); \
@@ -33,25 +36,42 @@ typedef struct Result {
         ds_free(r.stack[i]); \
     } \
 } while (0)
+#else
+#define result_free(result) ds_free((result).message)
+#endif
 
 #define result_print(result) do { \
     Result r = (result); \
     _result_print(&r); \
 } while (0)
 
+#ifndef NDEBUG
 #define result_ok ((Result){ \
     .code = RESULT_OK, \
     .message = nullptr, \
     .stack = { }, \
 })
+#else
+#define result_ok ((Result){ \
+    .code = RESULT_OK, \
+    .message = nullptr, \
+})
+#endif
 
 #define _result_new_printf_stack_entry(func, file, line) ds_new_printf("%s:%d - %s", (file), (line), (func))
 
+#ifndef NDEBUG
 #define result_err(msg_format, ...) (Result){ \
     .code = RESULT_ERR, \
     .message = ds_new_printf((msg_format) __VA_OPT__(,) __VA_ARGS__), \
     .stack = { _result_new_printf_stack_entry(__func__, __FILE__, __LINE__) }, \
 }
+#else
+#define result_err(msg_format, ...) ((Result){ \
+    .code = RESULT_ERR, \
+    .message = ds_new_printf((msg_format) __VA_OPT__(,) __VA_ARGS__),\
+})
+#endif
 
 #define result_pass(result) _result_pass(result, __func__, __FILE__, __LINE__)
 /**
