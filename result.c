@@ -34,17 +34,14 @@ Result _result_pass(Result result, const char *func, const char *file, int line)
         return result;
     }
 
-    size_t index = 0;
-    for (; index < RESULT_STACK_SIZE; index++) {
-        if (!result.stack[index]) {
-            break;
+    for (size_t i = 0; i < RESULT_STACK_SIZE; i++) {
+        if (result.stack[i]) {
+            continue;
         }
+        result.stack[i] = _result_new_printf_stack_entry(func, file, line);
+        break;
     }
-    if (index >= RESULT_STACK_SIZE) {
-        memmove(result.stack, result.stack + 1, sizeof(*result.stack) * (RESULT_STACK_SIZE - 1));
-        index = RESULT_STACK_SIZE - 1;
-    }
-    result.stack[index] = _result_new_printf_stack_entry(func, file, line);
+
 #else
     (void)(func);
     (void)(file);
